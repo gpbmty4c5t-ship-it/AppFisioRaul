@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIF · Valoración Integral Fisioterapéutica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal-900:#0d2b30;
+  --teal-800:#123a41;
+  --teal-700:#1a4d55;
+  --teal-600:#256b74;
+  --teal-400:#4f9aa3;
+  --clay:#e2703a;
+  --clay-dark:#c85a28;
+  --sand:#f6f3ec;
+  --paper:#fffdf9;
+  --ink:#1c2624;
+  --ink-soft:#5b6a67;
+  --line:#e2ddd0;
+  --ok:#3d8361;
+  --warn:#c8912b;
+  --danger:#c14b3f;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--sand);
+  color:var(--ink);
+  min-height:100vh;
+}
+h1,h2,h3,h4{font-family:'Sora',sans-serif; margin:0; color:var(--teal-900);}
+.mono{font-family:'JetBrains Mono',monospace;}
+a{color:inherit;}
+
+/* ---------- shell ---------- */
+.shell{display:flex; min-height:100vh;}
+.sidebar{
+  width:260px; flex-shrink:0;
+  background:var(--teal-900);
+  color:#dfeeee;
+  padding:22px 14px 22px 18px;
+  position:sticky; top:0; height:100vh; overflow-y:auto;
+}
+.brand{display:flex; align-items:center; gap:10px; margin-bottom:6px;}
+.brand-mark{
+  width:34px; height:34px; border-radius:9px;
+  background:linear-gradient(135deg,var(--clay),var(--clay-dark));
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Sora'; font-weight:800; color:#fff; font-size:15px;
+}
+.brand h1{font-size:16px; color:#fff; line-height:1.15;}
+.brand span{display:block; font-size:10.5px; color:#8fb9bb; font-weight:500; letter-spacing:.04em; text-transform:uppercase; margin-top:2px;}
+.patient-chip{
+  margin:16px 0 18px; padding:10px 12px; border-radius:10px;
+  background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08);
+  font-size:12px; color:#b9d3d3;
+}
+.patient-chip b{display:block; color:#fff; font-size:13.5px; font-family:'Sora'; margin-bottom:2px;}
+nav{display:flex; flex-direction:column; gap:2px;}
+.nav-group{font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:#5f8b8c; margin:14px 6px 4px; font-weight:700;}
+.nav-group:first-child{margin-top:2px;}
+.nav-btn{
+  display:flex; align-items:center; gap:10px;
+  background:none; border:none; text-align:left; width:100%;
+  padding:9px 10px; border-radius:8px; cursor:pointer;
+  color:#c8dede; font-size:13px; font-family:'Inter'; font-weight:500;
+  transition:background .15s;
+}
+.nav-btn .num{
+  width:20px; height:20px; border-radius:6px; background:rgba(255,255,255,.08);
+  display:flex; align-items:center; justify-content:center; font-size:10.5px; font-family:'JetBrains Mono'; flex-shrink:0; color:#9dc4c4;
+}
+.nav-btn:hover{background:rgba(255,255,255,.06); color:#fff;}
+.nav-btn.active{background:var(--clay); color:#fff;}
+.nav-btn.active .num{background:rgba(255,255,255,.25); color:#fff;}
+.nav-btn.done .num{background:var(--teal-400); color:#08211f;}
+
+.main{flex:1; min-width:0;}
+.topbar{
+  position:sticky; top:0; z-index:5;
+  background:rgba(246,243,236,.9); backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line);
+  padding:14px 34px; display:flex; align-items:center; justify-content:space-between;
+}
+.topbar .crumbs{font-size:11.5px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.06em; font-weight:600;}
+.topbar h2{font-size:21px;}
+.btn{
+  border:none; cursor:pointer; font-family:'Inter'; font-weight:600; font-size:13px;
+  padding:9px 16px; border-radius:8px; display:inline-flex; align-items:center; gap:7px;
+}
+.btn-primary{background:var(--clay); color:#fff;}
+.btn-primary:hover{background:var(--clay-dark);}
+.btn-ghost{background:transparent; color:var(--teal-700); border:1px solid var(--line);}
+.btn-ghost:hover{border-color:var(--teal-400);}
+
+.content{padding:28px 34px 80px; max-width:980px;}
+.section{display:none; animation:fade .25s ease;}
+.section.active{display:block;}
+@keyframes fade{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+
+.lede{color:var(--ink-soft); font-size:14px; max-width:640px; margin:6px 0 22px; line-height:1.55;}
+.card{
+  background:var(--paper); border:1px solid var(--line); border-radius:14px;
+  padding:22px 24px; margin-bottom:18px;
+}
+.card h3{font-size:14.5px; display:flex; align-items:center; gap:8px; margin-bottom:14px;}
+.card h3 .tag{
+  font-size:9.5px; background:var(--teal-700); color:#fff; padding:3px 7px; border-radius:5px;
+  text-transform:uppercase; letter-spacing:.05em; font-family:'Inter'; font-weight:700;
+}
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:14px;}
+.field{display:flex; flex-direction:column; gap:5px;}
+.field label{font-size:11.5px; font-weight:600; color:var(--teal-800);}
+.field .hint{font-size:10px; color:var(--ink-soft); font-weight:400;}
+input,select,textarea{
+  font-family:'Inter'; font-size:13.5px; padding:8px 10px; border-radius:7px;
+  border:1px solid var(--line); background:#fff; color:var(--ink);
+}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--teal-400); outline-offset:1px; border-color:var(--teal-400);}
+textarea{resize:vertical; font-family:'Inter';}
+.checkline{display:flex; align-items:flex-start; gap:9px; padding:9px 0; border-bottom:1px dashed var(--line); font-size:13px;}
+.checkline:last-child{border-bottom:none;}
+.checkline input{margin-top:3px; accent-color:var(--clay); width:16px; height:16px; flex-shrink:0;}
+.checkline .lbl{font-weight:600; color:var(--ink);}
+.checkline .sub{color:var(--ink-soft); font-size:11.5px; display:block; margin-top:1px;}
+
+.result{
+  margin-top:16px; padding:16px 18px; border-radius:12px; background:var(--sand);
+  border:1px solid var(--line); display:flex; flex-wrap:wrap; gap:22px;
+}
+.result .stat{min-width:120px;}
+.result .stat .v{font-family:'Sora'; font-size:22px; font-weight:700; color:var(--teal-800);}
+.result .stat .u{font-size:11px; color:var(--ink-soft); font-weight:600;}
+.result .stat .k{font-size:10.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-soft); font-weight:700; margin-top:2px;}
+.badge{display:inline-block; padding:4px 11px; border-radius:100px; font-size:11.5px; font-weight:700; font-family:'Inter';}
+.badge-ok{background:#e2f2e8; color:var(--ok);}
+.badge-warn{background:#faf0dc; color:var(--warn);}
+.badge-danger{background:#f8e6e3; color:var(--danger);}
+.note{font-size:12.5px; color:var(--ink-soft); line-height:1.5; margin-top:10px; padding-top:10px; border-top:1px solid var(--line);}
+.cite{font-size:10.5px; color:var(--teal-600); margin-top:6px; font-style:italic;}
+
+.mets-table{width:100%; border-collapse:collapse; font-size:12.5px; margin-top:8px;}
+.mets-table td,.mets-table th{padding:7px 8px; border-bottom:1px solid var(--line); text-align:left;}
+.mets-table th{color:var(--ink-soft); font-size:10.5px; text-transform:uppercase; letter-spacing:.03em;}
+.mets-row{cursor:pointer;}
+.mets-row:hover{background:var(--sand);}
+.mets-row.sel{background:#fbe4d8;}
+
+.footer-nav{display:flex; justify-content:space-between; margin-top:26px;}
+
+.report-block{border-left:3px solid var(--clay); padding-left:16px; margin-bottom:20px;}
+.report-block h4{font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--teal-700); margin-bottom:8px;}
+.kv{display:grid; grid-template-columns:1fr 1fr; gap:4px 18px; font-size:12.5px;}
+.kv div{padding:4px 0; border-bottom:1px dotted var(--line);}
+.kv b{color:var(--teal-800);}
+
+.hero{
+  background:linear-gradient(135deg,var(--teal-900),var(--teal-700));
+  border-radius:16px; padding:34px 30px; color:#fff; margin-bottom:22px;
+  position:relative; overflow:hidden;
+}
+.hero::after{
+  content:""; position:absolute; right:-40px; top:-40px; width:220px; height:220px;
+  border-radius:50%; background:radial-gradient(circle,rgba(226,112,58,.35),transparent 70%);
+}
+.hero h2{color:#fff; font-size:26px; max-width:520px; position:relative;}
+.hero p{color:#bcdada; font-size:13.5px; max-width:480px; margin-top:10px; line-height:1.6; position:relative;}
+.hero-stats{display:flex; gap:26px; margin-top:22px; position:relative;}
+.hero-stats div span{display:block; font-family:'Sora'; font-size:20px; font-weight:700;}
+.hero-stats div em{font-style:normal; font-size:10.5px; color:#9dc4c4; text-transform:uppercase; letter-spacing:.05em;}
+
+@media print{
+  .sidebar,.topbar,.footer-nav,.no-print{display:none !important;}
+  .section{display:none !important;}
+  #sec-informe{display:block !important;}
+  .content{padding:0; max-width:100%;}
+  body{background:#fff;}
+}
+@media (max-width:860px){
+  .sidebar{position:fixed; left:-280px; z-index:20; transition:left .2s; box-shadow:4px 0 24px rgba(0,0,0,.2);}
+  .sidebar.open{left:0;}
+  .content{padding:20px 16px 60px;}
+  .topbar{padding:12px 16px;}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">VIF</div>
+      <h1>Valoración Integral<span>Fisioterapéutica · Ciclo Vital</span></h1>
+    </div>
+    <div class="patient-chip">
+      <b id="chipName">Sin paciente registrado</b>
+      <span id="chipMeta">Completa la Historia Clínica para iniciar</span>
+    </div>
+    <nav id="navList">
+      <div class="nav-group">Registro</div>
+      <button class="nav-btn" data-target="sec-hc"><span class="num">01</span>Historia Clínica</button>
+      <div class="nav-group">Tamizaje por etapa</div>
+      <button class="nav-btn" data-target="sec-geriatria"><span class="num">02</span>Escalas Geriátricas</button>
+      <button class="nav-btn" data-target="sec-pediatria"><span class="num">03</span>Escalas Pediátricas</button>
+      <div class="nav-group">Metabolismo y nutrición</div>
+      <button class="nav-btn" data-target="sec-nutricion"><span class="num">04</span>Cálculo Nutricional</button>
+      <button class="nav-btn" data-target="sec-metabolismo"><span class="num">05</span>Metabolismo Basal / GET</button>
+      <button class="nav-btn" data-target="sec-hidratacion"><span class="num">06</span>Hidratación</button>
+      <button class="nav-btn" data-target="sec-mets"><span class="num">07</span>Sistema Energético · METs</button>
+      <button class="nav-btn" data-target="sec-balance"><span class="num">08</span>Balance Energético</button>
+      <div class="nav-group">Función muscular</div>
+      <button class="nav-btn" data-target="sec-fuerza"><span class="num">09</span>Fuerza de Agarre</button>
+      <button class="nav-btn" data-target="sec-fragilidad"><span class="num">10</span>Fragilidad</button>
+      <div class="nav-group">Cierre</div>
+      <button class="nav-btn" data-target="sec-informe"><span class="num">✓</span>Informe Final</button>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="crumbs">App VIF · Trabajo de 8vo semestre</div>
+        <h2 id="topTitle">Valoración Integral Fisioterapéutica</h2>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-ghost no-print" onclick="toggleSidebarMobile()" style="display:none" id="menuBtn">☰ Menú</button>
+        <button class="btn btn-ghost no-print" onclick="printReport()">🖨️ Exportar informe</button>
+        <button class="btn btn-primary no-print" onclick="goTo('sec-informe')">Ver informe final →</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- INICIO / HC -->
+      <section class="section active" id="sec-hc">
+        <div class="hero">
+          <h2>Registro Integral del Paciente</h2>
+          <p>Ficha clínica base para toda la valoración. Los datos ingresados aquí alimentan automáticamente los cálculos de las secciones siguientes (nutrición, metabolismo, hidratación, fuerza y fragilidad).</p>
+          <div class="hero-stats">
+            <div><span id="statAge">–</span><em>Edad</em></div>
+            <div><span id="statBMI">–</span><em>IMC actual</em></div>
+            <div><span id="statStage">–</span><em>Etapa del ciclo vital</em></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3><span class="tag">1</span>Datos generales</h3>
+          <div class="grid">
+            <div class="field"><label>Nombres y apellidos</label><input id="hc_nombre" placeholder="Ej. María Pérez Cedeño"></div>
+            <div class="field"><label>Edad (años)</label><input id="hc_edad" type="number" min="0" max="120" placeholder="68"></div>
+            <div class="field"><label>Sexo</label><select id="hc_sexo"><option value="F">Femenino</option><option value="M">Masculino</option></select></div>
+            <div class="field"><label>Cédula / N.º historia</label><input id="hc_id" placeholder="0912345678"></div>
+            <div class="field"><label>Fecha de valoración</label><input id="hc_fecha" type="date"></div>
+            <div class="field"><label>Ocupación</label><input id="hc_ocupacion" placeholder="Jubilado(a)"></div>
+            <div class="field"><label>Institución</label><input id="hc_institucion" placeholder="Hospital / Centro"></div>
+            <div class="field"><label>Fisioterapeuta responsable</label><input id="hc_terapeuta" placeholder="Nombre del evaluador"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3><span class="tag">2</span>Antropometría</h3>
+          <div class="grid">
+            <div class="field"><label>Peso (kg)</label><input id="hc_peso" type="number" step="0.1" placeholder="68.5"></div>
+            <div class="field"><label>Talla (cm)</label><input id="hc_talla" type="number" step="0.1" placeholder="158"></div>
+            <div class="field"><label>Circunferencia de pantorrilla (cm)</label><input id="hc_pantorrilla" type="number" step="0.1" placeholder="32"></div>
+            <div class="field"><label>Circunferencia de cintura (cm)</label><input id="hc_cintura" type="number" step="0.1" placeholder="88"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3><span class="tag">3</span>Motivo de consulta y antecedentes</h3>
+          <div class="grid" style="grid-template-columns:1fr 1fr;">
+            <div class="field"><label>Motivo de consulta / diagnóstico médico</label><textarea id="hc_motivo" rows="3" placeholder="Ej. Dinapenia en seguimiento, riesgo de caídas..."></textarea></div>
+            <div class="field"><label>Antecedentes patológicos / quirúrgicos relevantes</label><textarea id="hc_antecedentes" rows="3" placeholder="Ej. HTA controlada, artrosis de rodilla..."></textarea></div>
+          </div>
+          <div class="grid" style="margin-top:12px;">
+            <div class="field"><label>Nivel de actividad física habitual</label>
+              <select id="hc_actividad">
+                <option value="1.2">Sedentario</option>
+                <option value="1.375">Ligero (1-3 días/sem.)</option>
+                <option value="1.55">Moderado (3-5 días/sem.)</option>
+                <option value="1.725">Activo (6-7 días/sem.)</option>
+                <option value="1.9">Muy activo / esfuerzo físico intenso</option>
+              </select>
+            </div>
+            <div class="field"><label>¿Realiza ejercicio de fuerza regular?</label>
+              <select id="hc_ejercicio"><option value="no">No</option><option value="si">Sí</option></select>
+            </div>
+            <div class="field"><label>Riesgo nutricional referido</label>
+              <select id="hc_riesgo_nutri"><option value="no">Sin signos evidentes</option><option value="si">Enfermedad aguda / crónica activa</option></select>
+            </div>
+          </div>
+          <div class="note">Fundamento: el registro clínico digital estructurado mejora la disponibilidad, precisión y trazabilidad de la información utilizada para la toma de decisiones fisioterapéuticas, y facilita la comunicación entre profesionales de salud.
+            <div class="cite">Basado en Medesk (2026), «Historial clínico en fisioterapia: guía para digitalizarlo».</div>
+          </div>
+        </div>
+
+        <div class="footer-nav no-print">
+          <span></span>
+          <button class="btn btn-primary" onclick="goTo('sec-geriatria')">Continuar → Escalas geriátricas</button>
+        </div>
+      </section>
+
+      <!-- GERIATRIA -->
+      <section class="section" id="sec-geriatria">
+        <h2>Módulo de Escalas y Test Geriátricos</h2>
+        <p class="lede">Batería breve para tamizaje funcional del adulto mayor: independencia en actividades básicas (Barthel), equilibrio y marcha (Tinetti abreviada), movilidad cronometrada (TUG) y riesgo nutricional (MNA-SF). Los puntajes se integran automáticamente al informe final.</p>
+
+        <div class="card">
+          <h3><span class="tag">Índice de Barthel</span>Actividades básicas de la vida diaria</h3>
+          <div id="barthelItems"></div>
+          <div class="result" id="barthelResult"></div>
+          <div class="cite">Instrumento clásico de valoración funcional; ampliamente utilizado como estándar en rehabilitación geriátrica para medir independencia en AVD.</div>
+        </div>
+
+        <div class="card">
+          <h3><span class="tag">Tinetti abreviada</span>Equilibrio y marcha (POMA reducida)</h3>
+          <div id="tinettiItems"></div>
+          <div class="result" id="tinettiResult"></div>
+          <div class="cite">La escala de Tinetti discrimina adecuadamente entre adultos mayores sanos y con disfunción neuromotora, especialmente en el componente de marcha (Redalyc, 2024).</div>
+        </div>
+
+        <div class="card">
+          <h3><span class="tag">Timed Up &amp; Go (TUG)</span>Movilidad y riesgo de caídas</h3>
+          <div class="grid">
+            <div class="field"><label>Tiempo (segundos)</label><input id="tugTiempo" type="number" step="0.1" oninput="calcTUG()" placeholder="9.5"></div>
+          </div>
+          <div class="result" id="tugResult"></div>
+        </div>
+
+        <div class="card">
+          <h3><span class="tag">MNA-SF</span>Mini Nutritional Assessment (forma corta)</h3>
+          <div id="mnaItems"></div>
+          <div class="result" id="mnaResult"></div>
+          <div class="cite">El MNA-SF es un instrumento validado para tamizaje de riesgo de malnutrición en adultos mayores en distintos entornos clínicos (NCBI PMC10454391, 2023).</div>
+        </div>
+
+        <div class="footer-nav no-print">
+          <button class="btn btn-ghost" onclick="goTo('sec-hc')">← Historia clínica</button>
+          <button class="btn btn-primary" onclick="goTo('sec-pediatria')">Continuar → Escalas pediátricas</button>
+        </div>
+      </section>
+
+      <!-- PEDIATRIA -->
+      <section class="section" id="sec-pediatria">
+        <h2>Módulo de Escalas Pediátricas</h2>
+        <p class="lede">Tamizaje de desarrollo motor y función en pediatría. Se incluyen señales de alarma por rango de edad y campos de registro para instrumentos estandarizados (GMFM-66, PEDI) cuando el caso lo requiera.</p>
+
+        <div class="card">
+          <h3><span class="tag">Aplicabilidad</span>¿Corresponde valoración pediátrica en este caso?</h3>
+          <div class="field" style="max-width:260px;"><label>Paciente pediátrico (&lt; 18 años)</label>
+            <select id="pedFlag" onchange="togglePed()"><option value="no">No</option><option value="si">Sí</option></select>
+          </div>
+        </div>
+
+        <div id="pedBlock" style="display:none;">
+          <div class="card">
+            <h3><span class="tag">Tamizaje</span>Señales de alarma en el desarrollo motor</h3>
+            <div id="pedFlags"></div>
+            <div class="result" id="pedFlagResult"></div>
+          </div>
+          <div class="card">
+            <h3><span class="tag">GMFM-66</span>Medición de la Función Motora Gruesa</h3>
+            <div class="grid">
+              <div class="field"><label>Puntaje total GMFM-66 (0-100)</label><input id="gmfmScore" type="number" min="0" max="100" oninput="calcGMFM()"></div>
+            </div>
+            <div class="result" id="gmfmResult"></div>
+            <div class="cite">La GMFM es una de las escalas más utilizadas en fisioterapia pediátrica; validada en parálisis cerebral y síndrome de Down (Studocu/UCSG, recurso académico de fisioterapia pediátrica).</div>
+          </div>
+          <div class="card">
+            <h3><span class="tag">PEDI</span>Inventario Pediátrico de Evaluación de Discapacidad</h3>
+            <div class="grid">
+              <div class="field"><label>Autocuidado (0-100)</label><input id="pediAuto" type="number" min="0" max="100"></div>
+              <div class="field"><label>Movilidad (0-100)</label><input id="pediMov" type="number" min="0" max="100"></div>
+              <div class="field"><label>Función social (0-100)</label><input id="pediSoc" type="number" min="0" max="100"></div>
+            </div>
+            <div class="note">El PEDI complementa a la GMFM evaluando desempeño funcional en autocuidado, movilidad y función social en niños de 6 meses a 8 años (APTA, 2012; Universidad de Almería).</div>
+          </div>
+        </div>
+
+        <div class="footer-nav no-print">
+          <button class="btn btn-ghost" onclick="goTo('sec-geriatria')">← Escalas geriátricas</button>
+          <button class="btn btn-primary" onclick="goTo('sec-nutricion')">Continuar → Cálculo nutricional</button>
+        </div>
+      </section>
+
+      <!-- NUTRICION -->
+      <section class="section" id="sec-nutricion">
+        <h2>Cálculo Nutricional Automatizado</h2>
+        <p class="lede">Integra IMC, requerimiento proteico, requerimiento calórico, riesgo nutricional (MNA-SF) y un proxy de masa muscular por circunferencia de pantorrilla, con interpretación clínica fisioterapéutica automática.</p>
+
+        <div class="card">
+          <h3><span class="tag">Cálculo</span>Resultados nutricionales</h3>
+          <div class="result" id="nutriResult"></div>
+          <div class="note" id="nutriInterpret"></div>
+          <div class="cite">Proteína: PROT-AGE Study Group (Bauer et al., 2013) recomienda 1.0–1.2 g/kg/día en adultos mayores sanos y 1.2–1.5 g/kg/día ante enfermedad aguda/crónica o sarcopenia. Masa muscular: circunferencia de pantorrilla ≤34 cm (hombres) / ≤33 cm (mujeres) como proxy de baja masa muscular, EWGSOP2 (Cruz-Jentoft et al., 2019).</div>
+        </div>
+
+        <div class="footer-nav no-print">
+          <button class="btn btn-ghost" onclick="goTo('sec-pediatria')">← Escalas pediátricas</button>
+          <button class="btn btn-primary" onclick="goTo('sec-metabolismo')">Continuar → Metabolismo basal</button>
+        </div>
+      </section>
+
+      <!-- METABOLISMO -->
+      <section class="section" id="sec-metabolismo">
+        <h2>Metabolismo Basal y Gasto Energético Total</h2>
+        <p class="lede">Se calcula mediante la ecuación de Mifflin-St Jeor, identificada como la más consistente frente a calorimetría indirecta en población adulta y adulta mayor.</p>
+
+        <div class="card">
+          <h3><span class="tag">Fórmula</span>Mifflin-St Jeor</h3>
+          <div class="grid">
+            <div style="font-family:'JetBrains Mono'; font-size:12.5px; background:var(--sand); padding:12px; border-radius:8px; grid-column:1/-1;">
+              Hombres: TMB = (10 × peso) + (6.25 × talla) − (5 × edad) + 5<br>
+              Mujeres: TMB = (10 × peso) + (6.25 × talla) − (5 × edad) − 161<br>
+              GET = TMB × Factor de actividad
+            </div>
+          </div>
+          <div class="result" id="tmbResult"></div>
+          <div class="cite">La ecuación de Mifflin-St Jeor mostró el menor sesgo y la mayor precisión frente a calorimetría indirecta en adultos mayores, superando a Harris-Benedict y Schofield (Gonzalez et al., BMC Geriatrics, 2023; Frankenfield et al., 2005).</div>
+        </div>
+
+        <div class="footer-nav no-print">
+          <button class="btn btn-ghost" onclick="goTo('sec-nutricion')">← Cálculo nutricional</button>
+          <button class="btn btn-primary" onclick="goTo('sec-hidratacion')">Continuar → Hidratación</button>
+        </div>
+      </section>
+
+      <!-- HIDRATACION -->
+      <section class="section" id="sec-hidratacion">
+        <h2>Hidratación y Balance Hídrico</h2>
+        <p class="lede">Estimación del requerimiento hídrico diario por dos métodos complementarios: mililitros por kilogramo de peso (ajustado por grupo etario) y mililitros por kilocaloría consumida.</p>
+
+        <div class="card">
+          <h3><span class="tag">Cálculo</span>Requerimiento hídrico</h3>
+          <div class="result" id="hidratacionResult"></div>
+          <div class="note">Los adultos mayores presentan menor sensación de sed y mayor riesgo de deshidratación, por lo que se recomienda supervisión activa de la ingesta hídrica, especialmente en climas cálidos o durante el ejercicio terapéutico.</div>
+          <div class="cite">30-35 mL/kg/día en adultos; 25-30 mL/kg/día en adultos mayores ≥65 años; 40 mL/kg/día en menores de 18 años; método alternativo de 1 mL/kcal/día (IFBS - Nutrición y envejecimiento, 2023; Tuasaude, 2025).</div>
+        </div>
+
+        <div class="footer-nav no-print">
+          <button class="btn btn-ghost" onclick="goTo('sec-metabolismo')">← Metabolismo basal</button>
+          <button class="btn btn-primary" onclick="goTo('sec-mets')">Continuar → METs</button>
+        </div>
+      </section>
+
+      <!-- METS -->
+      <section class="section" id="sec-mets">
+        <h2>Sistema Energético y METs</h2>
+        <p class="lede">Selecciona una o varias actividades terapéuticas y su duración para estimar el gasto calórico de la sesión, según el Compendio de Actividades Físicas.</p>
+
+        <div class="card">
+          <h3><span class="tag">Compendio</span>Actividades e intensidad (METs)</h3>
+          <table class="mets-table" id="metsTable">
+            <thead><tr><th></th><th>Actividad</th><th>METs</th><th>Intensidad</th></tr></thead>
+            <tbody id="metsBody"></tbody>
+          </table>
+          <div class="grid" style="margin-top:14px; max-width:220px;">
+            <div class="field"><label>Duración de la sesión (min)</label><input id="metsMin" type="number" value="30" oninput="calcMETs()"></div>
+          </div>
+          <div class="result" id="metsResult"></div>
+          <div class="cite">1 MET = gasto energético en reposo (≈3.5 mL O₂/kg/min). Kcal/min = METs × 3.5 × peso(kg) / 200. Compendio de Actividades Físicas, Ainsworth et al. (2000, 2011); actualización 2024 (ScienceDirect).</div>
+        </div>
+
+        <div class="footer-nav no-print">
+          <button class="btn btn-ghost" onclick="goTo('sec-hidratacion')">← Hidratación</button>
+          <button class="btn btn-primary" onclick="goTo('sec-balance')">Continuar → Balance energético</button>
+        </div>
+      </section>
+
+      <!-- BALANCE -->
+      <section class="section" id="sec-balance">
+        <h2>Consumo Calórico y Balance Energético</h2>
+        <p class="lede">Compara la ingesta calórica diaria reportada por el paciente frente al Gasto Energético Total calculado, determinando déficit, superávit o balance neutro.</p>
+
+        <div class="card">
+          <h3><span class="tag">Registro</span>Ingesta calórica diaria reportada</h3>
+          <div class="grid">
+            <div class="field"><label>Ingesta calórica diaria (kcal)</label><input id="ingestaKcal" type="number" oninput="calcBalance()" placeholder="1800"></div>
+          </div>
+          <div class="result" id="balanceResult"></div>
+          <div class="note" id="balanceRecom"></div>
+        </div>
+
+        <div class="footer-nav no-print">
+          <button class="btn btn-ghost" onclick="goTo('sec-mets')">← METs</button>
+          <button class="btn btn-primary" onclick="goTo('sec-fuerza')">Continuar → Fuerza de agarre</button>
+        </div>
+      </section>
+
+      <!-- FUERZA -->
+      <section class="section" id="sec-fuerza">
+        <h2>Fuerza de Agarre (Dinamometría)</h2>
+        <p class="lede">Medición de fuerza prensil como indicador primario de fuerza muscular global y criterio central de tamizaje de dinapenia/sarcopenia.</p>
+
+        <div class="card">
+          <h3><span class="tag">Dinamometría</span>Registro de mediciones</h3>
+          <div class="grid">
+            <div class="field"><label>Intento 1 (kg)</label><input id="grip1" type="number" step="0.1" oninput="calcGrip()"></div>
+            <div class="field"><label>Intento 2 (kg)</label><input id="grip2" type="number" step="0.1" oninput="calcGrip()"></div>
+            <div class="field"><label>Intento 3 (kg)</label><input id="grip3" type="number" step="0.1" oninput="calcGrip()"></div>
+          </div>
+          <div class="result" id="gripResult"></div>
+          <div class="cite">Puntos de corte EWGSOP2 para debilidad muscular: &lt;27 kg en hombres y &lt;16 kg en mujeres (Cruz-Jentoft et al., 2019). Protocolo: codo a 90°, mejor de 3 intentos, 15 s de descanso entre mediciones.</div>
+        </div>
+
+        <div class="footer-nav no-print">
+          <button class="btn btn-ghost" onclick="goTo('sec-balance')">← Balance energético</button>
+          <button class="btn btn-primary" onclick="goTo('sec-fragilidad')">Continuar → Fragilidad</button>
+        </div>
+      </section>
+
+      <!-- FRAGILIDAD -->
+      <section class="section" id="sec-fragilidad">
+        <h2>Clasificación de Fragilidad</h2>
+        <p class="lede">Fenotipo de Fragilidad de Fried (5 criterios). La fuerza de agarre se enlaza automáticamente con el módulo anterior.</p>
+
+        <div class="card">
+          <h3><span class="tag">Fried Frailty Phenotype</span>Criterios clínicos</h3>
+          <div id="friedItems"></div>
+          <div class="result" id="friedResult"></div>
+          <div class="cite">Fried et al. (2001); clasificación validada en múltiples cohortes: 0 criterios = robusto, 1-2 = prefrágil, ≥3 = frágil (PMC8818647; PMC9338689, Age and Ageing 2022).</div>
+        </div>
+
+        <div class="footer-nav no-print">
+          <button class="btn btn-ghost" onclick="goTo('sec-fuerza')">← Fuerza de agarre</button>
+          <button class="btn btn-primary" onclick="goTo('sec-informe')">Continuar → Informe final</button>
+        </div>
+      </section>
+
+      <!-- INFORME -->
+      <section class="section" id="sec-informe">
+        <h2>Informe Final Automatizado</h2>
+        <p class="lede no-print">Resumen generado a partir de todos los módulos completados. Usa «Exportar informe» para imprimir o guardar como PDF.</p>
+
+        <div class="card">
+          <div class="report-block">
+            <h4>Identificación del paciente</h4>
+            <div class="kv" id="rep_identificacion"></div>
+          </div>
+          <div class="report-block">
+            <h4>Resumen de escalas y mediciones</h4>
+            <div class="kv" id="rep_resumen"></div>
+          </div>
+          <div class="report-block">
+            <h4>Conclusiones</h4>
+            <div id="rep_conclusiones" style="font-size:13px; line-height:1.7;"></div>
+          </div>
+          <div class="report-block">
+            <h4>Recomendaciones fisioterapéuticas</h4>
+            <ul id="rep_recomendaciones" style="font-size:13px; line-height:1.8; padding-left:18px;"></ul>
+          </div>
+          <div class="report-block">
+            <h4>Anexos · Instrumentos utilizados y referencias</h4>
+            <ul id="rep_anexos" style="font-size:11.5px; line-height:1.75; padding-left:18px; color:var(--ink-soft);"></ul>
+          </div>
+        </div>
+
+        <div class="footer-nav no-print">
+          <button class="btn btn-ghost" onclick="goTo('sec-fragilidad')">← Fragilidad</button>
+          <button class="btn btn-primary" onclick="printReport()">🖨️ Exportar / imprimir informe</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= STATE ================= */
+const state = {
+  barthel:{}, tinetti:{}, mna:{}, pedFlags:{}, fried:{}
+};
+
+/* ================= NAV ================= */
+function goTo(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.target===id));
+  document.getElementById('topTitle').textContent = document.querySelector('#'+id+' h2') ? document.querySelector('#'+id+' h2').textContent : 'VIF';
+  window.scrollTo(0,0);
+  if(id==='sec-informe') buildReport();
+  document.getElementById('sidebar').classList.remove('open');
+}
+document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>goTo(b.dataset.target)));
+function toggleSidebarMobile(){ document.getElementById('sidebar').classList.toggle('open'); }
+function printReport(){ goTo('sec-informe'); setTimeout(()=>window.print(), 200); }
+
+/* ================= HELPERS ================= */
+function num(id){ const v = parseFloat(document.getElementById(id).value); return isNaN(v) ? null : v; }
+function txt(id){ return document.getElementById(id).value || ''; }
+function sel(id){ return document.getElementById(id).value; }
+function badge(label, cls){ return `<span class="badge ${cls}">${label}</span>`; }
+function statBlock(v,u,k){ return `<div class="stat"><div class="v">${v}<span class="u"> ${u||''}</span></div><div class="k">${k}</div></div>`; }
+
+function getPatient(){
+  return {
+    nombre: txt('hc_nombre') || '—',
+    edad: num('hc_edad'),
+    sexo: sel('hc_sexo'),
+    id: txt('hc_id') || '—',
+    fecha: txt('hc_fecha') || '—',
+    institucion: txt('hc_institucion') || '—',
+    terapeuta: txt('hc_terapeuta') || '—',
+    peso: num('hc_peso'),
+    talla: num('hc_talla'),
+    pantorrilla: num('hc_pantorrilla'),
+    actividad: parseFloat(sel('hc_actividad')),
+    ejercicio: sel('hc_ejercicio'),
+    riesgoNutri: sel('hc_riesgo_nutri'),
+    motivo: txt('hc_motivo')
+  };
+}
+
+function bmi(p){
+  if(!p.peso || !p.talla) return null;
+  const t = p.talla/100;
+  return p.peso/(t*t);
+}
+function bmiClass(v){
+  if(v<18.5) return {l:'Bajo peso', c:'badge-warn'};
+  if(v<25) return {l:'Normopeso', c:'badge-ok'};
+  if(v<30) return {l:'Sobrepeso', c:'badge-warn'};
+  return {l:'Obesidad', c:'badge-danger'};
+}
+function tmb(p){
+  if(!p.peso || !p.talla || p.edad==null) return null;
+  const base = 10*p.peso + 6.25*p.talla - 5*p.edad;
+  return p.sexo==='M' ? base+5 : base-161;
+}
+function stage(edad){
+  if(edad==null) return '—';
+  if(edad<2) return 'Lactante';
+  if(edad<12) return 'Niñez';
+  if(edad<18) return 'Adolescencia';
+  if(edad<60) return 'Adultez';
+  return 'Adulto mayor';
+}
+
+/* ================= HC live stats ================= */
+function refreshHeroAndChip(){
+  const p = getPatient();
+  document.getElementById('chipName').textContent = p.nombre;
+  document.getElementById('chipMeta').textContent = (p.edad!=null? p.edad+' años · ':'') + (p.sexo==='M'?'Masculino':'Femenino');
+  document.getElementById('statAge').textContent = p.edad!=null? p.edad : '–';
+  const b = bmi(p);
+  document.getElementById('statBMI').textContent = b? b.toFixed(1) : '–';
+  document.getElementById('statStage').textContent = stage(p.edad);
+  computeAll();
+}
+['hc_nombre','hc_edad','hc_sexo','hc_id','hc_fecha','hc_institucion','hc_terapeuta','hc_peso','hc_talla','hc_pantorrilla','hc_cintura','hc_actividad','hc_ejercicio','hc_riesgo_nutri','hc_motivo','hc_antecedentes']
+  .forEach(id=>document.getElementById(id).addEventListener('input', refreshHeroAndChip));
+document.getElementById('hc_sexo').addEventListener('change', refreshHeroAndChip);
+document.getElementById('hc_actividad').addEventListener('change', refreshHeroAndChip);
+document.getElementById('hc_ejercicio').addEventListener('change', refreshHeroAndChip);
+document.getElementById('hc_riesgo_nutri').addEventListener('change', refreshHeroAndChip);
+
+/* ================= BARTHEL ================= */
+const barthelDef = [
+  ['comer', 'Alimentación', [[0,'Incapaz'],[5,'Necesita ayuda'],[10,'Independiente']]],
+  ['banarse', 'Baño', [[0,'Dependiente'],[5,'Independiente']]],
+  ['vestirse', 'Vestido', [[0,'Dependiente'],[5,'Necesita ayuda'],[10,'Independiente']]],
+  ['aseo', 'Aseo personal', [[0,'Necesita ayuda'],[5,'Independiente']]],
+  ['deposiciones', 'Deposiciones', [[0,'Incontinente'],[5,'Accidente ocasional'],[10,'Continente']]],
+  ['miccion', 'Micción', [[0,'Incontinente'],[5,'Accidente ocasional'],[10,'Continente']]],
+  ['retrete', 'Uso del retrete', [[0,'Dependiente'],[5,'Necesita ayuda'],[10,'Independiente']]],
+  ['traslado', 'Traslado cama-silla', [[0,'Incapaz'],[5,'Gran ayuda'],[10,'Mínima ayuda'],[15,'Independiente']]],
+  ['deambular', 'Deambulación', [[0,'Inmóvil'],[5,'Silla de ruedas'],[10,'Con ayuda'],[15,'Independiente']]],
+  ['escalones', 'Subir escalones', [[0,'Incapaz'],[5,'Con ayuda'],[10,'Independiente']]]
+];
+function buildBarthel(){
+  const wrap = document.getElementById('barthelItems');
+  wrap.innerHTML = barthelDef.map(([key,label,opts])=>`
+    <div class="field" style="margin-bottom:10px;">
+      <label>${label}</label>
+      <select data-b="${key}" onchange="calcBarthel()">
+        ${opts.map(([v,l])=>`<option value="${v}">${l} (${v})</option>`).join('')}
+      </select>
+    </div>`).join('');
+}
+function calcBarthel(){
+  let total = 0;
+  document.querySelectorAll('#barthelItems select').forEach(s=> total += parseInt(s.value||0));
+  let cat, cls;
+  if(total>=100){cat='Independencia total'; cls='badge-ok';}
+  else if(total>=60){cat='Dependencia leve'; cls='badge-ok';}
+  else if(total>=40){cat='Dependencia moderada'; cls='badge-warn';}
+  else if(total>=20){cat='Dependencia severa'; cls='badge-danger';}
+  else {cat='Dependencia total'; cls='badge-danger';}
+  state.barthel = {total, cat};
+  document.getElementById('barthelResult').innerHTML = statBlock(total,'/100','Puntaje Barthel') + `<div class="stat">${badge(cat,cls)}</div>`;
+}
+
+/* ================= TINETTI (abreviada, 8 ítems, 0-2 c/u, máx 16) ================= */
+const tinettiDef = [
+  ['equilibrio_sentado','Equilibrio sentado'],
+  ['levantarse','Levantarse de la silla'],
+  ['equilibrio_pie_inmediato','Equilibrio de pie inmediato'],
+  ['equilibrio_pie','Equilibrio de pie prolongado'],
+  ['empujon','Resistencia al empujón esternal'],
+  ['ojos_cerrados','Equilibrio con ojos cerrados'],
+  ['giro_360','Giro de 360°'],
+  ['sentarse','Sentarse con control']
+];
+function buildTinetti(){
+  const wrap = document.getElementById('tinettiItems');
+  wrap.innerHTML = tinettiDef.map(([key,label])=>`
+    <div class="field" style="margin-bottom:10px;">
+      <label>${label}</label>
+      <select data-t="${key}" onchange="calcTinetti()">
+        <option value="0">Anormal (0)</option>
+        <option value="1">Adaptativo (1)</option>
+        <option value="2">Normal (2)</option>
+      </select>
+    </div>`).join('');
+}
+function calcTinetti(){
+  let total = 0;
+  document.querySelectorAll('#tinettiItems select').forEach(s=> total += parseInt(s.value||0));
+  let cat, cls;
+  if(total>=13){cat='Riesgo bajo de caídas'; cls='badge-ok';}
+  else if(total>=9){cat='Riesgo moderado de caídas'; cls='badge-warn';}
+  else {cat='Riesgo alto de caídas'; cls='badge-danger';}
+  state.tinetti = {total,cat};
+  document.getElementById('tinettiResult').innerHTML = statBlock(total,'/16','Puntaje Tinetti abrev.') + `<div class="stat">${badge(cat,cls)}</div>`;
+}
+
+/* ================= TUG ================= */
+function calcTUG(){
+  const t = num('tugTiempo');
+  if(t==null){ document.getElementById('tugResult').innerHTML=''; state.tug=null; return; }
+  let cat, cls;
+  if(t<10){cat='Movilidad normal'; cls='badge-ok';}
+  else if(t<=20){cat='Movilidad limitada / riesgo moderado'; cls='badge-warn';}
+  else {cat='Alto riesgo de caídas'; cls='badge-danger';}
+  state.tug = {t,cat};
+  document.getElementById('tugResult').innerHTML = statBlock(t,'seg','Tiempo TUG') + `<div class="stat">${badge(cat,cls)}</div>`;
+}
+
+/* ================= MNA-SF ================= */
+const mnaDef = [
+  ['ingesta','Disminución de la ingesta en 3 meses', [[0,'Disminución grave'],[1,'Disminución moderada'],[2,'Sin disminución']]],
+  ['peso','Pérdida de peso reciente', [[0,'>3 kg'],[1,'No sabe'],[2,'1-3 kg'],[3,'Sin pérdida']]],
+  ['movilidad','Movilidad', [[0,'Cama/silla'],[1,'Deambula en interior'],[2,'Sale del domicilio']]],
+  ['estres','Enfermedad aguda o estrés psicológico', [[0,'Sí'],[2,'No']]],
+  ['neuro','Problemas neuropsicológicos', [[0,'Demencia/depresión grave'],[1,'Demencia leve'],[2,'Sin problemas']]],
+  ['imc','IMC (kg/m²)', [[0,'<19'],[1,'19-21'],[2,'21-23'],[3,'≥23']]]
+];
+function buildMNA(){
+  const wrap = document.getElementById('mnaItems');
+  wrap.innerHTML = mnaDef.map(([key,label,opts])=>`
+    <div class="field" style="margin-bottom:10px;">
+      <label>${label}</label>
+      <select data-m="${key}" onchange="calcMNA()">
+        ${opts.map(([v,l])=>`<option value="${v}">${l} (${v})</option>`).join('')}
+      </select>
+    </div>`).join('');
+}
+function calcMNA(){
+  let total = 0;
+  document.querySelectorAll('#mnaItems select').forEach(s=> total += parseInt(s.value||0));
+  let cat, cls;
+  if(total>=12){cat='Estado nutricional normal'; cls='badge-ok';}
+  else if(total>=8){cat='Riesgo de malnutrición'; cls='badge-warn';}
+  else {cat='Malnutrición'; cls='badge-danger';}
+  state.mna = {total,cat};
+  document.getElementById('mnaResult').innerHTML = statBlock(total,'/14','Puntaje MNA-SF') + `<div class="stat">${badge(cat,cls)}</div>`;
+  computeNutricion();
+}
+
+/* ================= PEDIATRIA ================= */
+function togglePed(){
+  const on = sel('pedFlag')==='si';
+  document.getElementById('pedBlock').style.display = on? 'block':'none';
+  if(on) buildPedFlags();
+}
+const pedFlagsDef = [
+  ['No sostiene la cabeza a los 4 meses','Alarma de retraso motor grueso'],
+  ['No se sienta sin apoyo a los 9 meses','Alarma de control de tronco'],
+  ['No gatea ni se desplaza a los 12 meses','Alarma de locomoción'],
+  ['No camina de forma independiente a los 18 meses','Alarma de marcha'],
+  ['Asimetría persistente de movimientos (>4 meses)','Posible compromiso neuromotor unilateral'],
+  ['Hipotonía o hipertonía marcada observada','Alteración del tono muscular']
+];
+function buildPedFlags(){
+  const wrap = document.getElementById('pedFlags');
+  wrap.innerHTML = pedFlagsDef.map((f,i)=>`
+    <label class="checkline"><input type="checkbox" data-pf="${i}" onchange="calcPedFlags()">
+      <span><span class="lbl">${f[0]}</span><span class="sub">${f[1]}</span></span>
+    </label>`).join('');
+}
+function calcPedFlags(){
+  let count = 0;
+  document.querySelectorAll('#pedFlags input[type=checkbox]').forEach(c=>{ if(c.checked) count++; });
+  let cat, cls;
+  if(count===0){cat='Sin señales de alarma'; cls='badge-ok';}
+  else if(count<=2){cat='Vigilancia del desarrollo recomendada'; cls='badge-warn';}
+  else {cat='Derivar a valoración especializada'; cls='badge-danger';}
+  state.pedFlags = {count,cat};
+  document.getElementById('pedFlagResult').innerHTML = statBlock(count,'','Señales presentes') + `<div class="stat">${badge(cat,cls)}</div>`;
+}
+function calcGMFM(){
+  const v = num('gmfmScore');
+  if(v==null){ document.getElementById('gmfmResult').innerHTML=''; return; }
+  let cat, cls;
+  if(v>=80){cat='Función motora gruesa alta'; cls='badge-ok';}
+  else if(v>=50){cat='Función motora gruesa moderada'; cls='badge-warn';}
+  else {cat='Función motora gruesa baja — requiere intervención intensiva'; cls='badge-danger';}
+  document.getElementById('gmfmResult').innerHTML = statBlock(v,'/100','GMFM-66') + `<div class="stat">${badge(cat,cls)}</div>`;
+}
+
+/* ================= NUTRICION ================= */
+function computeNutricion(){
+  const p = getPatient();
+  const b = bmi(p);
+  const box = document.getElementById('nutriResult');
+  const note = document.getElementById('nutriInterpret');
+  if(!b){ box.innerHTML = '<span style="color:var(--ink-soft); font-size:13px;">Completa peso, talla y edad en la Historia Clínica para calcular.</span>'; note.innerHTML=''; return; }
+
+  const bc = bmiClass(b);
+  // proteina
+  let protMin, protMax, protLabel;
+  if(p.edad>=60){
+    if(p.riesgoNutri==='si'){ protMin=1.2; protMax=1.5; protLabel='Adulto mayor con enfermedad aguda/crónica'; }
+    else if(p.ejercicio==='si'){ protMin=1.2; protMax=1.2; protLabel='Adulto mayor activo / entrenamiento de fuerza'; }
+    else { protMin=1.0; protMax=1.2; protLabel='Adulto mayor sano'; }
+  } else {
+    protMin = p.ejercicio==='si'? 1.2:0.8; protMax = p.ejercicio==='si'? 1.6:1.0; protLabel = p.ejercicio==='si'? 'Adulto activo':'Adulto sedentario';
+  }
+  const protG_min = (protMin*p.peso).toFixed(0);
+  const protG_max = (protMax*p.peso).toFixed(0);
+
+  // calorico
+  const t = tmb(p);
+  const get = t? (t*p.actividad) : null;
+
+  // masa muscular (proxy circunferencia pantorrilla)
+  let muscInterp = 'Sin dato de circunferencia de pantorrilla.';
+  let muscCls = 'badge-warn';
+  if(p.pantorrilla){
+    const cutoff = p.sexo==='M'? 34: 33;
+    if(p.pantorrilla<=cutoff){ muscInterp='Circunferencia reducida — sugiere baja masa muscular'; muscCls='badge-danger'; }
+    else { muscInterp='Circunferencia dentro de rango esperado'; muscCls='badge-ok'; }
+  }
+
+  box.innerHTML = [
+    statBlock(b.toFixed(1),'kg/m²','IMC') + `<div class="stat">${badge(bc.l,bc.c)}</div>`,
+    statBlock(protG_min+'–'+protG_max,'g/día','Proteína diaria'),
+    get? statBlock(get.toFixed(0),'kcal/día','Requerimiento calórico'):'',
+    state.mna? statBlock(state.mna.total,'/14', 'Riesgo nutricional (MNA-SF)') + `<div class="stat">${badge(state.mna.cat, state.mna.total>=12?'badge-ok':state.mna.total>=8?'badge-warn':'badge-danger')}</div>`:'',
+    p.pantorrilla? `<div class="stat"><div class="v">${p.pantorrilla}<span class="u"> cm</span></div><div class="k">Circ. pantorrilla</div>${badge(muscInterp.split(' — ')[0], muscCls)}</div>` : ''
+  ].join('');
+
+  let interp = `<b>Interpretación clínica fisioterapéutica:</b> `;
+  interp += bc.l==='Obesidad' || bc.l==='Sobrepeso' ? 'El exceso de peso incrementa la carga articular y el riesgo cardiometabólico; priorizar ejercicio aeróbico y de fuerza de bajo impacto. ' :
+            bc.l==='Bajo peso' ? 'El bajo peso es un factor de riesgo para sarcopenia y fragilidad; se recomienda coordinar con nutrición para optimizar el aporte energético-proteico antes de progresar cargas de entrenamiento. ' :
+            'El estado ponderal es adecuado para progresar el plan de ejercicio terapéutico según tolerancia. ';
+  interp += muscCls==='badge-danger' ? 'La circunferencia de pantorrilla reducida sugiere baja masa muscular: se recomienda enfatizar ejercicio de fuerza progresivo y asegurar ingesta proteica en el rango calculado. ' : '';
+  if(state.mna && state.mna.total<12) interp += 'El riesgo nutricional detectado por MNA-SF condiciona la respuesta al ejercicio terapéutico; se sugiere manejo interdisciplinario con nutrición.';
+  note.innerHTML = interp;
+
+  state.nutricion = {bmi:b, bmiClass:bc.l, protMin:protG_min, protMax:protG_max, get, muscInterp};
+}
+
+/* ================= METABOLISMO ================= */
+function computeMetabolismo(){
+  const p = getPatient();
+  const t = tmb(p);
+  const box = document.getElementById('tmbResult');
+  if(!t){ box.innerHTML = '<span style="color:var(--ink-soft); font-size:13px;">Completa peso, talla, edad y sexo en la Historia Clínica.</span>'; return; }
+  const get = t*p.actividad;
+  box.innerHTML = statBlock(t.toFixed(0),'kcal/día','TMB (Mifflin-St Jeor)') +
+                   statBlock(p.actividad,'×','Factor de actividad') +
+                   statBlock(get.toFixed(0),'kcal/día','GET estimado');
+  state.metabolismo = {tmb:t, get};
+}
+
+/* ================= HIDRATACION ================= */
+function computeHidratacion(){
+  const p = getPatient();
+  const box = document.getElementById('hidratacionResult');
+  if(!p.peso){ box.innerHTML = '<span style="color:var(--ink-soft); font-size:13px;">Completa el peso en la Historia Clínica.</span>'; return; }
+  let factor = 35;
+  if(p.edad!=null){
+    if(p.edad<18) factor = 40;
+    else if(p.edad>=65) factor = 27.5;
+  }
+  const mlPeso = p.peso*factor;
+  const get = state.metabolismo? state.metabolismo.get : null;
+  const mlKcal = get? get*1 : null;
+  box.innerHTML = statBlock(mlPeso.toFixed(0),'mL/día','Método peso ('+factor+' mL/kg)') +
+    (mlKcal? statBlock(mlKcal.toFixed(0),'mL/día','Método calórico (1 mL/kcal)') : '') +
+    statBlock((mlPeso/1000).toFixed(2),'L/día','Equivalente en litros');
+  state.hidratacion = {mlPeso, mlKcal};
+}
+
+/* ================= METS ================= */
+const metsDef = [
+  ['Ejercicios terapéuticos suaves / movilidad activa', 2.5, 'Ligera'],
+  ['Marcha lenta (≈2.8 km/h)', 2.8, 'Ligera'],
+  ['Marcha moderada (≈4.8 km/h)', 3.5, 'Moderada'],
+  ['Ejercicios de fortalecimiento con banda elástica', 3.5, 'Moderada'],
+  ['Bicicleta estática, ritmo leve', 4.0, 'Moderada'],
+  ['Subir escalones, ritmo lento', 4.0, 'Moderada'],
+  ['Natación / hidroterapia, ritmo suave', 6.0, 'Vigorosa'],
+  ['Entrenamiento de fuerza con pesas, moderado-vigoroso', 5.0, 'Vigorosa'],
+  ['Marcha rápida / trote suave', 7.0, 'Vigorosa']
+];
+function buildMETs(){
+  const body = document.getElementById('metsBody');
+  body.innerHTML = metsDef.map((m,i)=>`
+    <tr class="mets-row" data-i="${i}" onclick="toggleMET(${i})">
+      <td><input type="checkbox" id="met_${i}" onclick="event.stopPropagation(); toggleMET(${i})"></td>
+      <td>${m[0]}</td><td>${m[1]}</td><td>${m[2]}</td>
+    </tr>`).join('');
+}
+function toggleMET(i){
+  const cb = document.getElementById('met_'+i);
+  if(event.target.tagName!=='INPUT') cb.checked = !cb.checked;
+  document.querySelector(`.mets-row[data-i="${i}"]`).classList.toggle('sel', cb.checked);
+  calcMETs();
+}
+function calcMETs(){
+  const p = getPatient();
+  const min = num('metsMin') || 0;
+  const box = document.getElementById('metsResult');
+  if(!p.peso){ box.innerHTML='<span style="color:var(--ink-soft); font-size:13px;">Completa el peso en la Historia Clínica.</span>'; return; }
+  let selected = [];
+  metsDef.forEach((m,i)=>{ const cb=document.getElementById('met_'+i); if(cb && cb.checked) selected.push(m); });
+  if(selected.length===0){ box.innerHTML='<span style="color:var(--ink-soft); font-size:13px;">Selecciona al menos una actividad.</span>'; return; }
+  const avgMET = selected.reduce((a,m)=>a+m[1],0)/selected.length;
+  const kcalMin = avgMET*3.5*p.peso/200;
+  const kcalTotal = kcalMin*min;
+  box.innerHTML = statBlock(avgMET.toFixed(1),'METs','Intensidad promedio') +
+                   statBlock(kcalMin.toFixed(2),'kcal/min','Gasto por minuto') +
+                   statBlock(kcalTotal.toFixed(0),'kcal','Gasto total de la sesión');
+  state.mets = {avgMET, kcalTotal, min, selected: selected.map(s=>s[0])};
+}
+
+/* ================= BALANCE ================= */
+function calcBalance(){
+  const ingesta = num('ingestaKcal');
+  const box = document.getElementById('balanceResult');
+  const rec = document.getElementById('balanceRecom');
+  const get = state.metabolismo? state.metabolismo.get : null;
+  if(ingesta==null || !get){ box.innerHTML='<span style="color:var(--ink-soft); font-size:13px;">Registra la ingesta calórica y completa el módulo de Metabolismo Basal.</span>'; rec.innerHTML=''; return; }
+  const pct = (ingesta/get*100);
+  const diff = ingesta-get;
+  let cat, cls;
+  if(pct<80){cat='Déficit calórico marcado'; cls='badge-danger';}
+  else if(pct<95){cat='Déficit calórico leve-moderado'; cls='badge-warn';}
+  else if(pct<=110){cat='Balance energético adecuado'; cls='badge-ok';}
+  else if(pct<=120){cat='Superávit calórico leve-moderado'; cls='badge-warn';}
+  else {cat='Superávit calórico marcado'; cls='badge-danger';}
+  box.innerHTML = statBlock(pct.toFixed(0),'%','Consumo vs GET') +
+                   statBlock((diff>0?'+':'')+diff.toFixed(0),'kcal','Balance diario') +
+                   `<div class="stat">${badge(cat,cls)}</div>`;
+  let r = '<b>Recomendación:</b> ';
+  if(pct<80) r += 'Se sugiere aumentar de forma progresiva y supervisada el aporte calórico-proteico junto con nutrición, priorizando ejercicio de baja-moderada intensidad para evitar mayor catabolismo muscular.';
+  else if(pct<95) r += 'Vigilar la ingesta y considerar ajuste calórico leve; mantener el plan de ejercicio de fuerza para preservar masa muscular.';
+  else if(pct<=110) r += 'El balance energético es adecuado para sostener el plan de ejercicio terapéutico actual.';
+  else if(pct<=120) r += 'Reforzar educación en hábitos alimentarios y aumentar gradualmente el gasto energético mediante actividad física estructurada.';
+  else r += 'Se recomienda manejo interdisciplinario con nutrición; el superávit sostenido puede comprometer el control metabólico y la progresión funcional.';
+  rec.innerHTML = r;
+  state.balance = {pct, diff, cat};
+}
+
+/* ================= FUERZA DE AGARRE ================= */
+function calcGrip(){
+  const p = getPatient();
+  const vals = [num('grip1'), num('grip2'), num('grip3')].filter(v=>v!=null);
+  const box = document.getElementById('gripResult');
+  if(vals.length===0){ box.innerHTML=''; state.grip=null; return; }
+  const best = Math.max(...vals);
+  const cutoff = p.sexo==='M'? 27 : 16;
+  const low = best < cutoff;
+  const cat = low? 'Fuerza reducida (probable dinapenia)':'Fuerza dentro de rango esperado';
+  const cls = low? 'badge-danger':'badge-ok';
+  box.innerHTML = statBlock(best.toFixed(1),'kg','Mejor de 3 intentos') +
+                   statBlock(cutoff,'kg','Punto de corte EWGSOP2') +
+                   `<div class="stat">${badge(cat,cls)}</div>`;
+  state.grip = {best, cutoff, low, cat};
+  renderFriedGripLink();
+}
+
+/* ================= FRAGILIDAD (Fried) ================= */
+const friedDef = [
+  ['peso','Pérdida de peso involuntaria ≥4.5 kg o ≥5% del peso corporal en el último año','Criterio 1'],
+  ['agotamiento','Agotamiento autoreferido (≥3 días/semana en la última semana)','Criterio 2'],
+  ['actividad','Bajo nivel de actividad física (por debajo del percentil esperado)','Criterio 3'],
+  ['marcha','Velocidad de marcha lenta (&lt;0.8 m/s en 4 metros, o ajustada por talla/sexo)','Criterio 4']
+];
+function buildFried(){
+  const wrap = document.getElementById('friedItems');
+  wrap.innerHTML = friedDef.map(f=>`
+    <label class="checkline"><input type="checkbox" data-fr="${f[0]}" onchange="calcFried()">
+      <span><span class="lbl">${f[2]}</span><span class="sub">${f[1]}</span></span>
+    </label>`).join('') + `
+    <label class="checkline" style="opacity:.85;"><input type="checkbox" id="fr_debilidad" disabled>
+      <span><span class="lbl">Criterio 5</span><span class="sub" id="fr_debilidad_sub">Debilidad muscular — se completa automáticamente desde el módulo de Fuerza de Agarre</span></span>
+    </label>`;
+}
+function renderFriedGripLink(){
+  const cb = document.getElementById('fr_debilidad');
+  if(!cb) return;
+  if(state.grip){
+    cb.checked = state.grip.low;
+    document.getElementById('fr_debilidad_sub').textContent = `Debilidad muscular (dinamometría: ${state.grip.best.toFixed(1)} kg, corte ${state.grip.cutoff} kg) — ${state.grip.low? 'criterio presente':'criterio ausente'}`;
+  }
+  calcFried();
+}
+function calcFried(){
+  let count = 0;
+  document.querySelectorAll('#friedItems input[data-fr]').forEach(c=>{ if(c.checked) count++; });
+  const cb = document.getElementById('fr_debilidad');
+  if(cb && cb.checked) count++;
+  let cat, cls;
+  if(count===0){cat='Robusto'; cls='badge-ok';}
+  else if(count<=2){cat='Prefrágil'; cls='badge-warn';}
+  else {cat='Frágil'; cls='badge-danger';}
+  state.fried = {count,cat};
+  document.getElementById('friedResult').innerHTML = statBlock(count,'/5','Criterios presentes') + `<div class="stat">${badge(cat,cls)}</div>`;
+}
+
+/* ================= COMPUTE ALL ================= */
+function computeAll(){
+  computeNutricion();
+  computeMetabolismo();
+  computeHidratacion();
+  calcMETs();
+  calcBalance();
+}
+
+/* ================= INFORME ================= */
+function buildReport(){
+  const p = getPatient();
+  const b = bmi(p);
+
+  document.getElementById('rep_identificacion').innerHTML = `
+    <div><b>Nombre:</b> ${p.nombre}</div><div><b>Edad:</b> ${p.edad!=null?p.edad+' años':'—'} (${stage(p.edad)})</div>
+    <div><b>Sexo:</b> ${p.sexo==='M'?'Masculino':'Femenino'}</div><div><b>N.º historia:</b> ${p.id}</div>
+    <div><b>Fecha valoración:</b> ${p.fecha}</div><div><b>Institución:</b> ${p.institucion}</div>
+    <div><b>Fisioterapeuta:</b> ${p.terapeuta}</div><div><b>IMC:</b> ${b? b.toFixed(1)+' kg/m²':'—'}</div>
+    <div style="grid-column:1/-1;"><b>Motivo de consulta:</b> ${p.motivo || '—'}</div>
+  `;
+
+  const rows = [];
+  if(state.barthel && state.barthel.total!=null) rows.push(['Índice de Barthel', state.barthel.total+'/100 — '+state.barthel.cat]);
+  if(state.tinetti && state.tinetti.total!=null) rows.push(['Tinetti abreviada', state.tinetti.total+'/16 — '+state.tinetti.cat]);
+  if(state.tug) rows.push(['Timed Up & Go', state.tug.t+' seg — '+state.tug.cat]);
+  if(state.mna) rows.push(['MNA-SF', state.mna.total+'/14 — '+state.mna.cat]);
+  if(state.pedFlags) rows.push(['Señales de alarma pediátricas', state.pedFlags.count+' — '+state.pedFlags.cat]);
+  if(state.nutricion){
+    rows.push(['Requerimiento proteico', state.nutricion.protMin+'–'+state.nutricion.protMax+' g/día']);
+    if(state.nutricion.get) rows.push(['Requerimiento calórico (nutrición)', state.nutricion.get.toFixed(0)+' kcal/día']);
+  }
+  if(state.metabolismo) rows.push(['TMB / GET (Mifflin-St Jeor)', state.metabolismo.tmb.toFixed(0)+' kcal/día · GET '+state.metabolismo.get.toFixed(0)+' kcal/día']);
+  if(state.hidratacion) rows.push(['Requerimiento hídrico', (state.hidratacion.mlPeso/1000).toFixed(2)+' L/día']);
+  if(state.mets) rows.push(['Gasto por sesión (METs)', state.mets.kcalTotal.toFixed(0)+' kcal en '+state.mets.min+' min']);
+  if(state.balance) rows.push(['Balance energético', state.balance.pct.toFixed(0)+'% del GET — '+state.balance.cat]);
+  if(state.grip) rows.push(['Fuerza de agarre', state.grip.best.toFixed(1)+' kg — '+state.grip.cat]);
+  if(state.fried) rows.push(['Clasificación de fragilidad (Fried)', state.fried.count+'/5 — '+state.fried.cat]);
+
+  document.getElementById('rep_resumen').innerHTML = rows.map(r=>`<div><b>${r[0]}:</b></div><div>${r[1]}</div>`).join('') || '<div style="color:var(--ink-soft)">Aún no se han completado escalas.</div>';
+
+  // conclusiones
+  let concl = [];
+  if(b){
+    const bc = bmiClass(b);
+    concl.push(`El paciente presenta un IMC de ${b.toFixed(1)} kg/m² (${bc.l}).`);
+  }
+  if(state.fried) concl.push(`Según el fenotipo de Fried, el paciente se clasifica como <b>${state.fried.cat}</b> (${state.fried.count}/5 criterios).`);
+  if(state.grip) concl.push(`La dinamometría registró ${state.grip.best.toFixed(1)} kg, ${state.grip.low? 'por debajo':'dentro'} del punto de corte EWGSOP2, ${state.grip.low? 'sugiriendo dinapenia':'sin evidencia de dinapenia'}.`);
+  if(state.mna) concl.push(`El tamizaje nutricional MNA-SF ubica al paciente en «${state.mna.cat}».`);
+  if(state.balance) concl.push(`El balance energético actual corresponde a ${state.balance.cat.toLowerCase()} (${state.balance.pct.toFixed(0)}% del GET).`);
+  if(state.tug) concl.push(`El TUG (${state.tug.t} s) indica ${state.tug.cat.toLowerCase()}.`);
+  document.getElementById('rep_conclusiones').innerHTML = concl.length? concl.map(c=>`<p style="margin:0 0 8px;">${c}</p>`).join('') : '<p style="color:var(--ink-soft)">Completa los módulos de valoración para generar conclusiones.</p>';
+
+  // recomendaciones
+  let recs = [];
+  if(state.fried && state.fried.cat!=='Robusto') recs.push('Iniciar programa multicomponente de ejercicio (fuerza + equilibrio + marcha) supervisado, con progresión gradual de carga.');
+  if(state.grip && state.grip.low) recs.push('Priorizar entrenamiento de fuerza prensil y de miembros superiores/inferiores, reevaluando dinamometría cada 4-6 semanas.');
+  if(state.mna && state.mna.total<12) recs.push('Coordinar manejo interdisciplinario con nutrición para optimizar aporte proteico-calórico antes de progresar intensidad de ejercicio.');
+  if(state.tug && state.tug.t>13.5) recs.push('Implementar estrategias de prevención de caídas: entorno seguro, ejercicios de equilibrio dinámico y uso de ayudas técnicas si corresponde.');
+  if(state.balance && (state.balance.pct<80 || state.balance.pct>120)) recs.push('Ajustar el plan de actividad física según el balance energético calculado, en conjunto con seguimiento nutricional.');
+  if(state.pedFlags && state.pedFlags.count>0) recs.push('Derivar a valoración especializada del desarrollo motor y dar seguimiento con escalas estandarizadas (GMFM, PEDI).');
+  if(recs.length===0) recs.push('Mantener seguimiento periódico con reevaluación de las escalas aplicadas para monitorizar la evolución funcional.');
+  document.getElementById('rep_recomendaciones').innerHTML = recs.map(r=>`<li>${r}</li>`).join('');
+
+  document.getElementById('rep_anexos').innerHTML = `
+    <li>Índice de Barthel — valoración de independencia en actividades básicas de la vida diaria.</li>
+    <li>Escala de Tinetti (versión abreviada) — equilibrio y marcha; Redalyc (2024).</li>
+    <li>Timed Up &amp; Go (TUG) — movilidad y riesgo de caídas.</li>
+    <li>Mini Nutritional Assessment - Short Form (MNA-SF) — tamizaje de riesgo nutricional.</li>
+    <li>GMFM-66 / PEDI — función motora gruesa y desempeño funcional pediátrico (APTA, 2012).</li>
+    <li>Ecuación de Mifflin-St Jeor — estimación de tasa metabólica basal (Gonzalez et al., 2023).</li>
+    <li>PROT-AGE Study Group — recomendaciones de ingesta proteica en el adulto mayor (Bauer et al., 2013).</li>
+    <li>Compendio de Actividades Físicas — equivalentes metabólicos (Ainsworth et al., 2000/2011/2024).</li>
+    <li>EWGSOP2 — criterios de sarcopenia y puntos de corte de fuerza de prensión (Cruz-Jentoft et al., 2019).</li>
+    <li>Fenotipo de Fragilidad de Fried — clasificación de fragilidad física (Fried et al., 2001).</li>
+  `;
+}
+
+/* ================= INIT ================= */
+buildBarthel(); calcBarthel();
+buildTinetti(); calcTinetti();
+buildMNA(); calcMNA();
+buildMETs();
+buildFried(); calcFried();
+document.getElementById('hc_fecha').valueAsDate = new Date();
+refreshHeroAndChip();
+if(window.innerWidth<860) document.getElementById('menuBtn').style.display='inline-flex';
+</script>
+</body>
+</html>
